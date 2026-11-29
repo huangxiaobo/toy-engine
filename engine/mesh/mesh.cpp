@@ -214,6 +214,7 @@ void Mesh::Draw(const RenderContext &ctx, const glm::mat4 &model, const Material
     // 无贴图时（m_texture_id == 0）关闭采样，避免采样到残留/脏纹理单元导致的错误着色
     this->m_effect->SetUniform("gHasTexture", m_texture_id != 0 ? 1 : 0);
     if (m_texture_id != 0) {
+        GLActiveTextureGuard activeTexture;
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, m_texture_id);
         // 通知着色器：漫反射采样器绑定到纹理单元0
@@ -222,6 +223,7 @@ void Mesh::Draw(const RenderContext &ctx, const glm::mat4 &model, const Material
 
     this->m_effect->SetUniform("gHasNormalMap", m_normal_map_id != 0 ? 1 : 0);
     if (m_normal_map_id != 0) {
+        GLActiveTextureGuard activeTexture1;
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, m_normal_map_id);
         // 通知着色器：法线贴图采样器绑定到纹理单元1

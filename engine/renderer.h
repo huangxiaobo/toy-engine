@@ -250,6 +250,7 @@ private:
     glm::vec3 m_clear_color = glm::vec3(0.2f);
     // 视野角度（度），初始取自 config,运行时可调（见 SetFov）
     float m_fov = 45.0f;
+    glm::vec3 m_lastCameraPos = glm::vec3(0.0f);
     // 法线可视化是否启用（ImGui 可配置，见 SetNormalVisualizationEnabled）
     bool m_normal_visualization_enabled = false;
     // 法线线段统一长度（世界空间单位），默认 2.0，ImGui 可调（见 SetNormalLength）

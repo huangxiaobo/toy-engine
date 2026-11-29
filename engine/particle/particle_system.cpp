@@ -154,16 +154,16 @@ void ParticleSystem::Update(float deltaTime) {
  */
 void ParticleSystem::Draw(const RenderContext &ctx,
                           const glm::mat4& model) {
-    if (!m_emitter || m_emitter->GetAliveCount() == 0) return;
-
-    // 本函数要改写多项全局 GL 状态；用 guard 声明，函数返回时统一恢复，
-    // 任何提前 return 或异常展开都不会把状态泄漏给后续场景绘制
+    // 本函数声明 GLStateGuard 以确保状态在任何提前 return 中也能恢复
+    // 防止因最先执行的存活检查返回而导致状态泄漏（见 AGENTS.md Lesson 2）
     GLBlendGuard blend;
     GLBlendFuncGuard blendFunc;
     GLDepthWriteGuard depthWrite;
     GLCullFaceGuard cull;
     GLProgramPointSizeGuard pointSize;
     GLActiveTextureGuard activeTexture;
+
+    if (!m_emitter || m_emitter->GetAliveCount() == 0) return;
 
     // 启用混合
     glEnable(GL_BLEND);

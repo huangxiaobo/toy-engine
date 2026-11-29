@@ -33,8 +33,11 @@ TerrainChunk::~TerrainChunk() {
 /*
  * 设置技术（着色器+材质）
  *
- * 同步更新已生成的网格；若网格尚未生成（先绑定后生成），
- * GenerateMesh() 创建网格时会自动应用已绑定的技术。
+ * 同步更新已生成的网格；若网格尚未生成，
+ * 生成时将在 GenerateMesh() 中自动应用已绑定的技术。
+ * 关键：此 setter 必须在 Init() 中于 GenerateMesh() 之前调用，
+ * 以确保技术在 mesh 创建时即已就绪。若逆序，请确保 afterward
+ * 调用 GenerateMesh() 以重新应用技术。
  */
 void TerrainChunk::SetTechnique(Technique* tech) {
     m_technique = tech;
@@ -46,8 +49,11 @@ void TerrainChunk::SetTechnique(Technique* tech) {
 /*
  * 设置地形纹理
  *
- * 同步更新已生成的网格；若网格尚未生成，GenerateMesh() 创建网格时
- * 会自动应用已绑定的纹理。
+ * 同步更新已生成的网格；若网格尚未生成，
+ * 生成时将在 GenerateMesh() 中自动应用已绑定的纹理。
+ * 关键：此 setter 必须在 Init() 中于 GenerateMesh() 之前调用，
+ * 以确保纹理在 mesh 创建时即已就绪。若逆序，请确保 afterward
+ * 调用 GenerateMesh() 以重新应用纹理。
  */
 void TerrainChunk::SetTexture(unsigned int textureID) {
     m_texture_id = textureID;
@@ -275,6 +281,7 @@ void TerrainChunk::Draw(const RenderContext &ctx) {
         // 阴影状态直接取自 RenderContext.shadow，与模型共用同一条状态通道
         if (auto terrainTech = dynamic_cast<TechniqueTerrain*>(m_technique)) {
             if (m_texture_id != 0) {
+                GLActiveTextureGuard activeTexture;
                 glActiveTexture(GL_TEXTURE0);
                 glBindTexture(GL_TEXTURE_2D, m_texture_id);
                 terrainTech->SetGroundTexture(0);

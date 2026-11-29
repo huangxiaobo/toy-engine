@@ -68,6 +68,7 @@ void Shader::addShaderFromSourceFile(ShaderType shaderType, const char *filePath
         return;
     }
     string shader_source = buffer.str();
+    shader_source += '\0';
     const GLchar *vertexShaderSource = shader_source.c_str();
 
     int glShaderType = 0;

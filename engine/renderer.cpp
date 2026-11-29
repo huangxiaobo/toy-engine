@@ -648,15 +648,15 @@ void Renderer::resize(int w, int h) {
 }
 
 void Renderer::update(long long elapsed) {
+    // 更新摄像机位置，并记录上一帧位置（防止首帧假象导致漏加载）
     m_eye_pos = m_camera->GetPosition();
-    
-    // 地形为静态网格平面（无 LOD/无动态 chunk），无需每帧更新
+    m_lastCameraPos = m_eye_pos;
     
     // 更新配置的变换动画（单位换算成秒，与粒子系统一致）
     for (const auto &anim: m_animations) {
         anim->Update(elapsed / 1000.0f);
     }
-
+    
     // 更新配置的粒子系统
     for (const auto &ps: m_particle_systems) {
         ps->Update(elapsed / 1000.0f);
