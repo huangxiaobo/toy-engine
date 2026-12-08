@@ -653,6 +653,15 @@ void Renderer::update(long long elapsed) {
     m_lastCameraPos = m_eye_pos;
     
     // 更新配置的变换动画（单位换算成秒，与粒子系统一致）
+    // 同时移除目标对象已被销毁的动画（防止悬空指针）
+    m_animations.erase(
+        std::remove_if(m_animations.begin(), m_animations.end(),
+            [](const std::unique_ptr<Animation> &anim) {
+                return anim->GetTarget() == nullptr;
+            }),
+        m_animations.end()
+    );
+    
     for (const auto &anim: m_animations) {
         anim->Update(elapsed / 1000.0f);
     }
@@ -708,15 +717,22 @@ void Renderer::SetModelStyle(Model *model, RenderStyle style) {
     if (model == nullptr) {
         return;
     }
-    auto it = m_style_techniques.find(style);
-    if (it == m_style_techniques.end()) {
+
+    // 缓存：如果模型已是目标风格，无需重复遍历 mesh 设置效果
+    auto styleIt = m_model_styles.find(model);
+    if (styleIt != m_model_styles.end() && styleIt->second == style) {
+        return; // 已是目标风格，直接返回
+    }
+
+    auto techIt = m_style_techniques.find(style);
+    if (techIt == m_style_techniques.end()) {
         return;
     }
 
     // 切换技术
     for (const auto &mesh: model->GetMeshes()) {
         if (mesh != nullptr) {
-            mesh->SetEffect(it->second);
+            mesh->SetEffect(techIt->second);
         }
     }
     m_model_styles[model] = style;

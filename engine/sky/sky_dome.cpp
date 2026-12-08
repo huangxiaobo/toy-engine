@@ -1,3 +1,5 @@
+#include <glad/gl.h>
+
 #include "sky_dome.h"
 #include "../technique/technique.h"
 #include "../render_context.h"

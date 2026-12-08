@@ -1,3 +1,5 @@
+#include <glad/gl.h>
+
 #include "animation.h"
 
 #include <glm/gtc/constants.hpp>

@@ -1,3 +1,5 @@
+#include <glad/gl.h>
+
 #include "particle_system.h"
 #include "particle_emitter.h"
 #include "../technique/technique.h"

@@ -1,3 +1,5 @@
+#include <glad/gl.h>
+
 #include "model.h"
 
 #include <iostream>

@@ -22,6 +22,24 @@ void PostProcessPass::Render(unsigned int scene_color_texture) {
     // 后处理是 2D 全屏操作，不需要深度测试与混合；guard 随本函数返回自动恢复
     GLDepthTestGuard depth_test;
     GLBlendGuard blend;
+
+    if (!m_post_processing_enabled) {
+        // 完全关闭后处理：直通输出，不进行 tone mapping 或 color grading
+        glDisable(GL_DEPTH_TEST);
+        glDisable(GL_BLEND);
+        m_post_tech->Enable();
+        m_post_tech->SetUniform("sceneTex", 0);
+        m_post_tech->SetUniform("toneMapMode", 0);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, scene_color_texture);
+
+        glBindVertexArray(m_post_vao);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glBindVertexArray(0);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        return;
+    }
+
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_BLEND);
 

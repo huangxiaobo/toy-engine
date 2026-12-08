@@ -1,3 +1,4 @@
+#include <glad/gl.h>
 #include "terrain_chunk.h"
 #include "noise.h"
 #include "../mesh/mesh.h"
@@ -6,7 +7,6 @@
 #include "../material/material.h"
 #include "../light/light.h"
 #include "../render_context.h"
-#include <glad/gl.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <iostream>
 

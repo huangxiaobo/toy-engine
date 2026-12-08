@@ -1,3 +1,4 @@
+#include <glad/gl.h>
 #include "terrain_manager.h"
 #include "terrain_chunk.h"
 #include "noise.h"

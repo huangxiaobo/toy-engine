@@ -1,9 +1,45 @@
+#include <glad/gl.h>
+
 #include "technique_light.h"
 
 #include "../light/light.h"
 #include "../shader/shader.h"
 #include "../material/material.h"
 #include "../utils/utils.h"
+
+/*
+ * ============================================================================
+ * ⚠️  UNIFORM NAMING CONVENTION - CRITICAL ⚠️
+ * ============================================================================
+ * 
+ * GLSL uniform strings are a "cross-language contract" between C++ code and
+ * GLSL shader struct fields. They MUST use PascalCase field names that exactly
+ * match the struct definitions in .frag/.vert files.
+ * 
+ * RENAMING RULES (MUST FOLLOW):
+ * 1. NEVER rename GLSL uniform strings to follow C++ snake_case convention.
+ *    e.g., DO NOT change "gDirectionLight.Direction" to "gDirectionLight.direction".
+ * 2. After any C++ member rename, MUST cross-check that all affected uniform
+ *    strings still exist in the shader files using: grep "uniform_string" engine/shaders/
+ * 3. If a rename is absolutely necessary, update BOTH the C++ code AND the
+ *    GLSL struct field names simultaneously.
+ * 
+ * CONSEQUENCES OF VIOLATION:
+ * - glGetUniformLocation() returns -1 for the affected uniform
+ * - The returned location is stored as unsigned int, which becomes 0xFFFFFFFF
+ *   (all 1s bits) - glUniform* silently ignores this per GL specification
+ * - Rendering appears to "work" but all light/material data is silently lost
+ * - Lighting looks dim/incorrect without any compile errors or crashes
+ * - Visual debugging required to detect (compile passes, runtime silent fail)
+ * 
+ * CURRENT NAMING PATTERN (PascalCase matching GLSL):
+ * - "gDirectionLight.Direction", "gDirectionLight.Color", etc.
+ * - "gPointLights[].Color", "gPointLights[].Position", etc.
+ * - "gMaterial.AmbientColor", "gMaterial.DiffuseColor", etc.
+ * - "gSpotLights[].Direction", "gSpotLights[].Color", etc.
+ * - "gShadowBiasScale", "gUseShadow", etc.
+ * ============================================================================
+ */
 
 #include <iostream>
 #include <format>

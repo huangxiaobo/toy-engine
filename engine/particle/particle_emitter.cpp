@@ -1,3 +1,5 @@
+#include <glad/gl.h>
+
 #include "particle_emitter.h"
 #include <algorithm>
 
