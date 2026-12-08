@@ -127,6 +127,10 @@ public:
     // 返回 0 表示阴影 FBO 尚未创建（阴影未启用 / 初始化前）
     unsigned int GetShadowDepthTexture() const;
 
+    // 获取所有已加载的 OpenGL 纹理 ID（用于调试/浏览）
+    // 返回纹理 ID 列表，供 UI 面板展示和交互
+    const std::vector<unsigned int> &GetTextures() const { return m_textures; }
+
     // 本帧是否已生成有效的阴影深度贴图（阴影 Pass 是否执行过）
     // 供调试面板判断当前可显示的深度贴图是否有实际内容
     bool IsShadowMapReady() const;

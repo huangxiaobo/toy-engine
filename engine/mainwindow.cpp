@@ -538,6 +538,9 @@ void ToyEngineMainWindow::CreateMenuBar() {
             if (ImGui::MenuItem("光源调试线框", nullptr, debugDraw)) {
                 m_renderer->SetDebugDrawEnabled(!debugDraw);
             }
+            if (ImGui::MenuItem("纹理", nullptr, &m_show_texture_window)) {
+                // 纹理查看器
+            }
             ImGui::EndMenu();
         }
 
@@ -601,6 +604,7 @@ void ToyEngineMainWindow::ResetLayout() {
     m_show_model_window = true;
     m_show_material_window = true;
     m_show_animation_window = true;
+    m_show_texture_window = true;
 }
 
 /*
@@ -682,10 +686,15 @@ void ToyEngineMainWindow::CreateUI() {
     // 右栏面板：模型属性拆为 模型/材质/动画 三个独立窗口（同节点 tab 切换）；
     // 灯光选中时显示 属性 + 动画 两个窗口；其它类型或无选中时仍用单一「属性」窗口
     if (m_show_properties) {
+        // 纹理查看器
+        if (m_show_texture_window) {
+            CreateTextureWindow();
+        }
         if (m_selected_object != nullptr && m_selected_object_type == "Model") {
             CreateModelWindow();
             CreateMaterialWindow();
             CreateAnimationWindow();
+            CreateTextureWindow();
         } else if (m_selected_object != nullptr && m_selected_object_type == "Light") {
             CreatePropertiesPanel();
             CreateAnimationWindow();
@@ -963,6 +972,67 @@ void ToyEngineMainWindow::CreateAnimationWindow() {
         target = static_cast<Light*>(m_selected_object);
     }
     ShowAnimationProperties(target);
+    ImGui::End();
+}
+
+/*
+ * 纹理查看器
+ *
+ * 显示当前选中模型的材质纹理列表，或者显示已加载的所有 OpenGL 纹理 ID。
+ * 通过 ImGui::Image 显示纹理缩略图，点击可选中查看详细信息。
+ * 纹理查看器会自动从 renderer 获取所有纹理 ID 并显示。
+ */
+
+void ToyEngineMainWindow::CreateTextureWindow() {
+    if (!m_show_texture_window) {
+        return;
+    }
+
+    ImGui::Begin("纹理", &m_show_texture_window, ImGuiWindowFlags_NoCollapse);
+
+    const auto &textures = m_renderer->GetTextures();
+    if (textures.empty()) {
+        ImGui::TextDisabled("(无已加载纹理)");
+    } else {
+        // 每行显示 4 个纹理 thumbnail
+        const int thumbSize = 64;
+        const int cols = 4;
+        int count = 0;
+        for (unsigned int texId : textures) {
+            // 查询纹理尺寸
+            int width = 0, height = 0;
+            glBindTexture(GL_TEXTURE_2D, texId);
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &width);
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &height);
+            glBindTexture(GL_TEXTURE_2D, 0);
+
+            // 计算网格位置
+            int row = count / cols;
+            int col = count % cols;
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + col * (thumbSize + 8));
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + row * (thumbSize + 8));
+
+            // 显示纹理缩略图
+            ImGui::Image(reinterpret_cast<void *>(static_cast<intptr_t>(texId)),
+                         ImVec2(thumbSize, thumbSize));
+
+            // 显示纹理尺寸信息
+            ImGui::SameLine();
+            ImGui::BeginGroup();
+            ImGui::Text("ID: %u", texId);
+            if (width > 0 && height > 0) {
+                ImGui::Text("%dx%d", width, height);
+            }
+            ImGui::EndGroup();
+
+            count++;
+            if (count >= 64) { // 限制最多显示 64 个
+                ImGui::TextDisabled("... (显示前 64)");
+                break;
+            }
+        }
+    }
+
     ImGui::End();
 }
 

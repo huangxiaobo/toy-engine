@@ -4,6 +4,15 @@
 #include "../technique/technique.h"
 #include "../utils/gl_state_guard.h"
 
+PostProcessPass::PostProcessPass() {
+    m_post_vao = 0;
+    m_tone_mapping_enabled = true;
+    m_exposure = 1.0f;
+    m_saturation = 1.0f;
+    m_contrast = 1.0f;
+    m_post_processing_enabled = true;
+}
+
 PostProcessPass::~PostProcessPass() {
     if (m_post_vao != 0) {
         glDeleteVertexArrays(1, &m_post_vao);
@@ -56,4 +65,44 @@ void PostProcessPass::Render(unsigned int scene_color_texture) {
     glDrawArrays(GL_TRIANGLES, 0, 3);   // 全屏三角形：3 个顶点覆盖整个视口
     glBindVertexArray(0);
     glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void PostProcessPass::SetToneMappingEnabled(bool enabled) {
+    m_tone_mapping_enabled = enabled;
+}
+
+bool PostProcessPass::IsToneMappingEnabled() const {
+    return m_tone_mapping_enabled;
+}
+
+void PostProcessPass::SetExposure(float exposure) {
+    m_exposure = exposure;
+}
+
+float PostProcessPass::GetExposure() const {
+    return m_exposure;
+}
+
+void PostProcessPass::SetSaturation(float sat) {
+    m_saturation = sat;
+}
+
+float PostProcessPass::GetSaturation() const {
+    return m_saturation;
+}
+
+void PostProcessPass::SetContrast(float contrast) {
+    m_contrast = contrast;
+}
+
+float PostProcessPass::GetContrast() const {
+    return m_contrast;
+}
+
+void PostProcessPass::SetPostProcessingEnabled(bool enabled) {
+    m_post_processing_enabled = enabled;
+}
+
+bool PostProcessPass::IsPostProcessingEnabled() const {
+    return m_post_processing_enabled;
 }

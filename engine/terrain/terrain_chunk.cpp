@@ -7,6 +7,7 @@
 #include "../material/material.h"
 #include "../light/light.h"
 #include "../render_context.h"
+#include "../utils/gl_state_guard.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <iostream>
 

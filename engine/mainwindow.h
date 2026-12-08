@@ -55,6 +55,7 @@ private:
     void CreateModelWindow();
     void CreateMaterialWindow();
     void CreateAnimationWindow();
+    void CreateTextureWindow();
     void DrawViewportAxisGizmo();            // 在视口左下角叠加屏幕空间坐标轴 gizmo（三色六轴 + X/Y/Z 标签）
     void ShowShadowDepthMapPanel();          // 绘制阴影深度贴图可视化调试面板（把深度图作为纹理显示）
     void ShowShadowPropertiesPanel();        // 绘制阴影属性面板（阴影开关、深度贴图预览等全局阴影设置）
@@ -138,6 +139,7 @@ private:
     bool m_show_debug_properties = true;
     // 后处理面板开关（Tone Mapping、曝光、饱和度、对比度，与阴影属性同栏 tab 切换）
     bool m_show_post_process = true;
+    bool m_show_texture_window = false;
 
     // 阴影深度贴图可视化面板的显示状态：
     // 深度贴图是 GL_DEPTH_COMPONENT 只写格式，ImGui 颜色采样器难以可靠显示，

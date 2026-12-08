@@ -13,6 +13,7 @@ using namespace std;
 #include <cstdlib>
 
 #include "../utils/utils.h"
+#include "../utils/gl_state_guard.h"
 #include "../technique/technique.h"
 #include "../render_context.h"
 
