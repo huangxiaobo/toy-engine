@@ -42,6 +42,12 @@ TerrainChunk::~TerrainChunk() {
  */
 void TerrainChunk::SetTechnique(Technique* tech) {
     m_technique = tech;
+    // 缓存技术类型，避免每帧在 Draw() 中进行 dynamic_cast
+    if (m_technique) {
+        m_cached_tech_type = m_technique->GetType();
+    } else {
+        m_cached_tech_type = TechniqueTypeBase;
+    }
     if (m_mesh) {
         m_mesh->SetEffect(tech);
     }
@@ -120,7 +126,7 @@ void TerrainChunk::GenerateMesh() {
  *   Z轴：水平向前
  *   Y轴：垂直向上（高度由噪声决定）
  *
- * 平面以世界原点为中心，覆盖 [-planeSize/2, +planeSize/2]。
+ * 平面以世界原点为中心，覆盖 [-planeSize/2, +planeSize/2].
  */
 void TerrainChunk::GeneratePlaneVertices(std::vector<Vertex>& vertices,
                                          std::vector<unsigned int>& indices) const {
@@ -262,8 +268,8 @@ void TerrainChunk::Draw(const RenderContext &ctx) {
     }
 
     // 设置着色器
-    if (m_technique && m_technique->GetType() == TechniqueTypeLight) {
-        auto tech = dynamic_cast<TechniqueLight*>(m_technique);
+    if (m_technique && m_cached_tech_type == TechniqueTypeLight) {
+        auto tech = m_technique;
         tech->Enable();
         tech->SetLights(ctx.m_lights);
         tech->SetUniform("gViewPos", ctx.m_camera);
@@ -280,14 +286,18 @@ void TerrainChunk::Draw(const RenderContext &ctx) {
         //   1. 把地面漫反射纹理显式绑定到纹理单元0
         //   2. 应用阴影状态（绑定单元2 深度贴图 + 上传 shadowMap/lightSpace/gUseShadow）
         // 阴影状态直接取自 RenderContext.shadow，与模型共用同一条状态通道
-        if (auto terrainTech = dynamic_cast<TechniqueTerrain*>(m_technique)) {
-            if (m_texture_id != 0) {
-                GLActiveTextureGuard activeTexture;
-                glActiveTexture(GL_TEXTURE0);
-                glBindTexture(GL_TEXTURE_2D, m_texture_id);
-                terrainTech->SetGroundTexture(0);
+        if (m_cached_tech_type == TechniqueTypeLight && m_technique) {
+            // TechniqueLight 始终有地形专用的转换机会
+            // 我们需要检查它是否真正是 TechniqueTerrain，因为在不知道具体类型的情况下无法 static_cast
+            if (auto terrainTech = dynamic_cast<TechniqueTerrain*>(m_technique)) {
+                if (m_texture_id != 0) {
+                    GLActiveTextureGuard activeTexture;
+                    glActiveTexture(GL_TEXTURE0);
+                    glBindTexture(GL_TEXTURE_2D, m_texture_id);
+                    terrainTech->SetGroundTexture(0);
+                }
+                terrainTech->ApplyShadowState(ctx.m_shadow);
             }
-            terrainTech->ApplyShadowState(ctx.m_shadow);
         }
     }
 

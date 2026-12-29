@@ -18,8 +18,9 @@
 #include <vector>
 #include <memory>
 
+#include "../technique/technique.h"
+
 class Mesh;
-class Technique;
 class Noise;
 struct RenderContext;
 
@@ -73,6 +74,9 @@ private:
 
     // 技术（着色器）
     Technique* m_technique;  // 不拥有
+
+    // Cached technique type to avoid dynamic_cast each frame
+    TechniqueType m_cached_tech_type = TechniqueTypeBase;
 
     // 纹理ID
     unsigned int m_texture_id;

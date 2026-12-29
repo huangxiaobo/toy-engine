@@ -6,7 +6,6 @@
 #include "../utils/utils.h"
 #include "../utils/gl_state_guard.h"
 #include "../render_context.h"
-#include <glad/gl.h>
 #include <iostream>
 
 /*
@@ -226,9 +225,14 @@ void ParticleSystem::UpdateBuffers() {
     if (!m_emitter) return;
 
     const auto& particles = m_emitter->GetParticles();
-    // 复用成员缓冲，避免每帧重新分配内存
+    int alive_count = static_cast<int>(particles.size());
+
+    // Only reserve if alive count changed since last frame (avoid unnecessary reallocations)
+    if (alive_count != m_last_alive_count) {
+        m_last_alive_count = alive_count;
+        m_vertices.reserve(alive_count);
+    }
     m_vertices.clear();
-    m_vertices.reserve(m_emitter->GetAliveCount());
 
     for (const auto& p : particles) {
         if (!p.IsAlive()) continue;

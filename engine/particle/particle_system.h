@@ -46,6 +46,9 @@ private:
     // 复用的顶点缓冲，避免每帧重新分配
     std::vector<ParticleVertex> m_vertices;
     
+    // Last frame's alive particle count, used to avoid unnecessary reserve() calls
+    int m_last_alive_count = 0;
+    
     void UpdateBuffers();
 };
 
